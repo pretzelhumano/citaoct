@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¿Quieres tener una cita conmigo? 💖</title>
+  <meta name="description" content="Una invitación romántica e interactiva para una cita" />
+  <style>
+    :root{
+      --bg-1:#0f1021;
+      --bg-2:#24142b;
+      --p-1:#ff6fb1;
+      --p-2:#ffd166;
+      --p-3:#7afcff;
+      --ok:#20c997;
+      --text:#f8f9fa;
+      --muted:#c8c9d0;
+      --card:#1a1b2e;
+      --glass:rgba(255,255,255,.08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; color:var(--text);
+      font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+      background: radial-gradient(1200px 800px at 20% 10%, #1d0b2e 0%, transparent 60%),
+                  radial-gradient(1200px 800px at 80% 90%, #091a2e 0%, transparent 60%),
+                  linear-gradient(135deg,var(--bg-1),var(--bg-2));
+      overflow-x:hidden;
+    }
+    header{ position:relative; padding: clamp(24px,4vw,48px) 20px 20px; text-align:center; }
+    .halo{ position:absolute; inset-inline:0; top:0; height:220px; pointer-events:none;
+      background: radial-gradient(600px 200px at 50% 0%, rgba(255,111,177,.35), transparent 70%);
+      filter: blur(20px);
+    }
+    .hero{ max-width: 900px; margin: 0 auto; padding: 16px; }
+    h1{ margin:0 0 10px; font-size: clamp(28px, 4.8vw, 54px); letter-spacing: .5px; }
+    .lead{color:var(--muted); font-size: clamp(14px, 1.6vw, 18px)}
+    .card{ backdrop-filter: blur(8px); background: var(--glass);
+      border:1px solid rgba(255,255,255,.12); border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.3);
+    }
+    .panel{ max-width: 980px; margin: 24px auto; padding: clamp(16px, 2.8vw, 28px); }
+    .ask{ display:grid; grid-template-columns: 1fr; gap:18px; align-items:center; justify-items:center; }
+    .btns{ display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+    button{ --_bg:linear-gradient(135deg,var(--p-1),var(--p-2)); border:0; color:#0b0b12;
+      font-weight:700; letter-spacing:.3px; padding:.9rem 1.2rem; border-radius:12px;
+      cursor:pointer; transition:.2s transform,.2s filter; background:var(--_bg);
+    }
+    button:hover{ transform: translateY(-2px); filter: brightness(1.05)}
+    .ghost{ background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.2)}
+    .footer{ text-align:center; color:var(--muted); font-size:12px; padding:16px 0 28px }
+    #fx{ position:fixed; inset:0; pointer-events:none; }
+    .hidden{ display:none }
+    .success{ color:var(--ok); font-weight:700 }
+    @media (min-width:720px){ .ask{ grid-template-columns: 1.2fr .8fr } }
+  </style>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <header>
+    <div class="halo"></div>
+    <div class="hero">
+      <h1>Hola <span id="nameBoy">Solecitooooo</span> ❤️</h1>
+      <p class="lead">Tengo un plan para hacernos sonreír: una cita pensada para nosotros. ¿Te animas a ir conmigo?</p>
+    </div>
+  </header>
+
+  <main class="panel card">
+    <section class="ask">
+      <div>
+        <h2>Llegó el momento de la pregunta seria:</h2>
+        <p class="lead">¿Aceptas una cita conmigo este <strong>miércoles 22 a las 18:30</strong> (juntarnos a esa hora para ir a donde vamos si aceptas)?</p>
+        <p class="lead">El plan: <strong>Sorpresa ✨</strong> (solo debes llevar ropa deportiva o de cambio 😉)</p>
+
+        <!-- Formulario para enviar confirmación -->
+        <div class="card" style="padding:16px; margin-top:10px; max-width:460px">
+          <div style="display:grid; gap:10px">
+            <label for="hisName" class="lead" style="font-size:14px">Tu nombre</label>
+            <input id="hisName" placeholder="Escribe tu nombre" />
+            <label for="hisEmail" class="lead" style="font-size:14px">Tu correo (para enviarte la confirmación)</label>
+            <input id="hisEmail" type="email" placeholder="nombre@correo.com" />
+          </div>
+          <p id="confirmMsg" class="hidden" style="margin:10px 0 0; color: var(--ok); font-weight:700">¡Te envié un correo de confirmación! 💌</p>
+          <p id="errorMsg" class="hidden" style="margin:10px 0 0; color: #ff7b7b; font-weight:700">No pude enviar el correo. Intenta otra vez o revisa el email.</p>
+        </div>
+
+        <div class="btns" style="margin-top:12px">
+          <button id="btnYes">¡Sí! 💘</button>
+          <button id="btnObv">Obvio 😍</button>
+          <button id="btnNo" class="ghost">mmm no 🙈</button>
+        </div>
+        <p class="lead" style="font-size:12px; opacity:.8; margin-top:6px">
+          Si no funciona el envío automático, <a id="mailtoLink" href="#">haz clic aquí</a> para abrir tu correo con el mensaje listo.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">Hecho con ❤️ por Coni 💌</footer>
+
+  <script>
+    // === EmailJS Config ===
+    emailjs.init({ publicKey: "CHH8YAUAYuPMeDbQE" });
+
+    const fx = document.getElementById('fx');
+    const ctx = fx.getContext('2d');
+    const DPR = Math.min(2, window.devicePixelRatio||1);
+    function resizeFX(){ fx.width = innerWidth*DPR; fx.height = innerHeight*DPR; }
+    addEventListener('resize', resizeFX); resizeFX();
+
+    function confetti(){
+      const pieces = 160;
+      const colors = ['#ff6fb1','#ffd166','#7afcff','#b9ff66','#b692ff'];
+      const items = Array.from({length:pieces},()=>({
+        x: Math.random()*fx.width,
+        y: -20*Math.random()*DPR,
+        r: 4 + Math.random()*8,
+        c: colors[(Math.random()*colors.length)|0],
+        vy: 2 + Math.random()*4,
+        vx: -2 + Math.random()*4,
+        a: Math.random()*Math.PI
+      }));
+      let t = 0; const ttl = 900; const start = performance.now();
+      function draw(now){
+        const dt = now - (t? t: start); t = now;
+        ctx.clearRect(0,0,fx.width,fx.height);
+        items.forEach(p=>{
+          p.x += p.vx*DPR; p.y += p.vy*DPR; p.a += .1;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r); ctx.restore();
+        });
+        if(now - start < ttl) requestAnimationFrame(draw); else ctx.clearRect(0,0,fx.width,fx.height);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    function burstHearts(x=innerWidth/2, y=innerHeight/2){
+      const n = 28; const cont = document.body;
+      for(let i=0;i<n;i++){
+        const s = document.createElement('div');
+        s.textContent = '❤';
+        s.style.position='fixed'; s.style.left=x+'px'; s.style.top=y+'px';
+        s.style.fontSize=(14+Math.random()*22)+'px'; s.style.transform='translate(-50%,-50%)';
+        s.style.animation = 'pop .9s ease-out forwards'; s.style.pointerEvents='none';
+        s.style.filter='drop-shadow(0 6px 10px rgba(0,0,0,.3))';
+        cont.appendChild(s);
+        const dx=(Math.random()*2-1)*120; const dy=(Math.random()*-1)*160-40;
+        s.animate([
+          { transform:`translate(-50%,-50%) translate(0,0)`, opacity:.9 },
+          { transform:`translate(-50%,-50%) translate(${dx}px,${dy}px)`, opacity:0 }
+        ],{ duration:900, easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=()=>s.remove();
+      }
+    }
+
+    const hisName = document.getElementById('hisName');
+    const hisEmail = document.getElementById('hisEmail');
+    const msgOK = document.getElementById('confirmMsg');
+    const msgERR = document.getElementById('errorMsg');
+    const mailto = document.getElementById('mailtoLink');
+
+    function buildMessage(){
+      return `Hola ${hisName.value||'❤'}!\n\nConfirmamos nuestra cita: miércoles 22 a las 18:30.\nPlan: Sorpresa ✨ (llevar ropa deportiva o de cambio).\n\n¡Nos vemos!`;
+    }
+
+    async function sendConfirmation(){
+      msgOK.classList.add('hidden'); 
+      msgERR.classList.add('hidden');
+      const email = (hisEmail.value||'').trim();
+
+      // ✅ validación corregida
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        msgERR.textContent = 'Escribe un correo válido.';
+        msgERR.classList.remove('hidden'); 
+        return;
+      }
+
+      try{
+        await emailjs.send('service_ywaeaet','template_mi5o9de',{
+          email: email, // este coincide con {{email}} en tu plantilla
+          to_name: hisName.value||'❤',
+          date_text: 'Miércoles 22 – 18:30',
+          plan_text: 'Sorpresa ✨ (llevar ropa deportiva o de cambio)',
+          message: buildMessage()
+        });
+        msgOK.classList.remove('hidden');
+      }catch(err){
+        console.error('Error EmailJS:', err);
+        msgERR.textContent = 'Ocurrió un error al enviar 😢 (revisa consola)';
+        msgERR.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('btnYes').addEventListener('click', async e=>{
+      confetti(); burstHearts(e.clientX,e.clientY); await sendConfirmation();
+    });
+    document.getElementById('btnObv').addEventListener('click', async e=>{
+      confetti(); burstHearts(e.clientX,e.clientY); await sendConfirmation();
+    });
+
+    const btnNo = document.getElementById('btnNo');
+    btnNo.addEventListener('mouseenter', ()=>{
+      const x = Math.random()*(innerWidth-140)+20;
+      const y = Math.random()*(innerHeight-200)+60;
+      btnNo.style.transform=`translate(${x}px,${y}px)`;
+    });
+  </script>
+</body>
+</html>
